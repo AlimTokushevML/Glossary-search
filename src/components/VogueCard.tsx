@@ -18,30 +18,35 @@ export const VogueCard = ({author, date, description, id, image_url, name, sourc
 
 
   return (
-    <div className="flex flex-col sm:flex-row gap-4 border-b border-gray-100 p-4 hover:shadow-lg transition-shadow duration-200 rounded-md">
-      <img
-        src={image_url}
-        alt={name}
-        className="w-full sm:w-48 h-48 object-cover rounded-md"
-      />
-      <div className="flex flex-col justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">{name}</h2>
-          <p className="text-sm text-gray-600 mt-1">{description}</p>
-        </div>
-        <div className="mt-2 text-xs text-gray-500">
-          <p>By {author}</p>
-          <p>{date}</p>
-          <Link
-            href={source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-500 hover:underline"
-          >
-            View Source
-          </Link>
+    <a
+      href={source_url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block border border-foreground bg-background transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_8px_32px_rgba(0,0,0,0.16)]"
+    >
+      <div className="aspect-[4/3] overflow-hidden border-b border-foreground">
+        <img
+          src={image_url}
+          alt={name}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
+      <div className="p-8">
+        <h3 className="font-serif text-2xl font-bold leading-tight tracking-tight text-foreground mb-3">
+          {name}
+        </h3>
+        <p className="text-base font-light leading-relaxed text-foreground/80 mb-6">
+          {description}
+        </p>
+        <div className="flex items-center justify-between border-t border-foreground/10 pt-4">
+          <div className="text-xs font-medium uppercase tracking-[0.15em] text-foreground/60 flex-row">
+          By <p className="text-2xl font-bold">{author}</p> 
+          </div>
+          <div className="font-mono text-xs text-foreground/60">
+            {date}
+          </div>
         </div>
       </div>
-    </div>
+    </a>
   );
 };

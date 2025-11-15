@@ -1,8 +1,9 @@
 import { Pinecone } from "@pinecone-database/pinecone";
 import { NextResponse } from "next/server";
 import { OpenAI } from 'openai'
+import path from "path";
 import { AutoProcessor, AutoTokenizer, CLIPVisionModelWithProjection, CLIPTextModelWithProjection, RawImage } from '@xenova/transformers';
-
+const cachePath = path.resolve('./xenova_cache'); // create a local folder in your project
  const tokenizerPromise = AutoTokenizer.from_pretrained('Xenova/clip-vit-base-patch16');
 const textModelPromise = CLIPTextModelWithProjection.from_pretrained('Xenova/clip-vit-base-patch16');
 export async function textEmbeddingGenerator(text: any){

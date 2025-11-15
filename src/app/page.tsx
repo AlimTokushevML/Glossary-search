@@ -67,125 +67,118 @@ setIsSearching(false);
   useEffect(() => {
 checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
   }, []);
-
 return (
-    <div className="relative min-h-screen bg-background">
-      {/* Sophisticated geometric background */}
-      <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-0 left-0 w-full h-px bg-border"></div>
-        <div className="absolute top-0 left-1/4 w-px h-32 bg-border"></div>
-        <div className="absolute top-0 right-1/4 w-px h-32 bg-border"></div>
-        <div className="absolute top-32 left-0 w-full h-px bg-border"></div>
+ <div className="relative min-h-screen bg-background">
+      {/* Swiss Grid System - visible grid structure */}
+      <div className="pointer-events-none absolute inset-0 -z-10">
+        <div className="mx-auto h-full max-w-[1200px]">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div
+              key={i}
+              className="absolute top-0 h-full w-px bg-foreground/[0.05]"
+              style={{ left: `${(i / 12) * 100}%` }}
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
-        {/* Magazine Header */}
-        <div className="border-b-4 border-foreground pb-8 mb-16">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-baseline gap-3">
-              <div className="w-2 h-2 bg-accent"></div>
-              <span className="text-xs font-semibold tracking-[0.3em] uppercase text-muted-foreground">
-                Art Intelligence
-              </span>
+      <div className="mx-auto max-w-[1200px] px-4 py-24 lg:px-8 lg:py-32">
+        {/* Masthead */}
+        <div className="mb-32 border-b-[3px] border-foreground pb-12">
+          <div className="mb-8 flex items-baseline justify-between">
+            <div className="text-[10px] font-medium uppercase tracking-[0.15em] text-foreground">
+              Art Intelligence
             </div>
-            <div className="text-xs font-medium text-muted-foreground">
+            <div className="font-mono text-[10px] uppercase tracking-[0.15em] text-foreground/60">
               {new Date().toLocaleDateString("en-US", {
-                weekday: "long",
                 year: "numeric",
-                month: "long",
-                day: "numeric",
+                month: "short",
+                day: "2-digit",
               })}
             </div>
           </div>
-          <h1 className="text-6xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-foreground leading-none">
+          <h1 className="font-serif text-[clamp(3rem,8vw,4.5rem)] font-bold leading-[0.9] tracking-tight text-foreground">
             VOGUE
-            <span className="block text-5xl sm:text-6xl lg:text-7xl mt-2 font-light">
-              Search
-            </span>
           </h1>
-          <p className="mt-6 text-lg text-muted-foreground max-w-2xl font-light leading-relaxed">
-            Premium search intelligence for the modern art professionals. Access curated insights from the world's leading fashion.
+          <div className="mt-2 font-serif text-[clamp(2rem,5vw,3rem)] font-light leading-[0.9] tracking-tight text-foreground">
+            Search
+          </div>
+          <p className="mt-8 max-w-[680px] text-base font-light leading-[1.8] text-foreground/80">
+            Premium search intelligence for the modern art professionals.
+            Access curated insights from the world's leading fashion and business
+            authority.
           </p>
         </div>
 
-        {/* Search Bar - Premium styling */}
-        <div className="mx-auto w-full max-w-4xl mb-16">
-          <div className="relative group">
-            <div className="absolute -inset-1 bg-gradient-to-r from-accent/20 via-accent/10 to-accent/20 blur opacity-25 group-hover:opacity-40 transition duration-200"></div>
-            <div className="relative">
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch(query)}
-                className="h-16 pr-16 text-lg border-2 border-foreground bg-background focus-visible:ring-accent focus-visible:ring-2 font-light"
-                placeholder="Enter your search query..."
-              />
-              <Button
-                onClick={() => handleSearch(query)}
-                disabled={isSearching}
-                size="lg"
-                className="absolute right-2 top-2 h-12 px-6 bg-foreground hover:bg-foreground/90 text-background"
-              >
-                {isSearching ? (
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                ) : (
-                  <Search className="h-5 w-5" />
-                )}
-              </Button>
-            </div>
+        {/* Search Interface */}
+        <div className="mx-auto mb-24 w-full max-w-4xl">
+          <div className="relative">
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleSearch(query)}
+              className="h-12 border-2 rounded-none border-foreground bg-background pr-14 text-base font-light tracking-wide placeholder:text-foreground/40 focus-visible:ring-0 focus-visible:ring-offset-0"
+              placeholder="ENTER SEARCH QUERY"
+            />
+            <Button
+              onClick={() => handleSearch(query)}
+              disabled={isSearching}
+              className="absolute right-0 top-0 h-12 w-12 border-l-2 border-foreground bg-foreground text-background transition-all duration-300 hover:bg-background hover:text-foreground rounded-none"
+            >
+              {isSearching ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Search className="h-5 w-5" />
+              )}
+            </Button>
           </div>
         </div>
 
         {/* Results Section */}
         {results && results.length > 0 && (
           <div className="w-full">
-            <div className="flex items-center gap-4 mb-8 pb-4 border-b border-foreground">
-              <div className="w-1 h-8 bg-accent"></div>
-              <h2 className="text-2xl font-bold tracking-tight">
-                SEARCH RESULTS
+            <div className="mb-12 flex items-center border-b border-foreground pb-3">
+              <h2 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-foreground">
+                Results
               </h2>
-              <div className="flex-1 h-px bg-border"></div>
-              <span className="text-sm text-muted-foreground font-medium">
-                {results.length} {results.length === 1 ? "Article" : "Articles"}
-              </span>
+              <div className="mx-4 h-px flex-1 bg-foreground/20" />
+              <div className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/60">
+                {results.length}
+              </div>
             </div>
 
-            <div className="max-h-[60vh] overflow-y-auto pr-2">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {results.map((result) => (
-                  <VogueCard
-                    key={result.id}
-                    author={result.author}
-                    date={result.date}
-                    description={result.description}
-                    id={result.id}
-                    image_url={result.image_url}
-                    name={result.name}
-                    source_url={result.source_url}
-                  />
-                ))}
-              </div>
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+              {results.map((result) => (
+                <VogueCard
+                  key={result.id}
+                  author={result.author}
+                  date={result.date}
+                  description={result.description}
+                  id={result.id}
+                  image_url={result.image_url}
+                  name={result.name}
+                  source_url={result.source_url}
+                />
+              ))}
             </div>
           </div>
         )}
 
-        {/* Empty state */}
+        {/* Empty State */}
         {(!results || results.length === 0) && (
-          <div className="text-center py-20">
-            <div className="inline-block p-8 border-2 border-dashed border-border">
-              <Search className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-              <p className="text-muted-foreground font-light text-lg">
-                Begin your search to discover insights
+          <div className="py-32 text-center">
+            <div className="inline-block border-2 border-foreground p-16">
+              <Search className="mx-auto mb-6 h-12 w-12 text-foreground/40" />
+              <p className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/60">
+                Begin Search
               </p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Footer accent */}
-      <div className="absolute bottom-0 left-0 w-full">
-        <div className="h-1 bg-gradient-to-r from-transparent via-accent to-transparent"></div>
-      </div>
+      {/* Footer Line */}
+      <div className="absolute bottom-0 left-0 w-full border-t-[3px] border-foreground" />
     </div>
   );
 
