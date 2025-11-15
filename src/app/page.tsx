@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Loader2, Search } from "lucide-react";
 import { VogueCard } from "@/components/VogueCard";
+import Link from "next/link";
 
 
 const runBootstrapProcedure = async () => {
@@ -98,11 +99,12 @@ return (
             </div>
           </div>
           <h1 className="font-serif text-[clamp(3rem,8vw,4.5rem)] font-bold leading-[0.9] tracking-tight text-foreground">
-            VOGUE
+            Glossary
           </h1>
           <div className="mt-2 font-serif text-[clamp(2rem,5vw,3rem)] font-light leading-[0.9] tracking-tight text-foreground">
-            Search
+            Search 
           </div>
+          <span className="text-sm font-semibold">powered by <Link href="https://musedata.ai/">Musedata</Link> </span>
           <p className="mt-8 max-w-[680px] text-base font-light leading-[1.8] text-foreground/80">
             Premium search intelligence for the modern art professionals.
             Access curated insights from the world's leading fashion and business
