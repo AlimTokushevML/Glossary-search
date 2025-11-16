@@ -2,7 +2,7 @@
 
 
 import Image from "next/image";
-import { MetaData, VogueVector } from "./types/document";
+import { MetaData, VogueVector } from "../types/document";
 import { useEffect, useState } from "react";
 import { Icons } from "@/components/Icons";
 import { Input } from "@/components/ui/input";
@@ -11,9 +11,9 @@ import { Loader2, Search } from "lucide-react";
 import { VogueCard } from "@/components/VogueCard";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { authClient } from "@/lib/auth-client";
 import { redirect } from "next/navigation";
+
 
 const runBootstrapProcedure = async () => {
   const response = await fetch("/api/bootstrap", {
@@ -35,14 +35,17 @@ setIsIndexReady(true);
 }
 
 
-export default async function Home() {
-  const session = await auth.api.getSession({
-              headers: await headers(),
-            });
-          
-            if (!session) {
-              redirect("/waitlist");
-            }
+export default function Home() {
+ 
+  const onLogOut = () => {
+    authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          redirect("/waitlist");
+        }
+      }
+    })
+  }
 const [isBootstrapping, setIsBootstrapping] = useState(false)
 const [isIndexReady, setIsIndexReady] = useState(false)
 const [isSearching, setIsSearching] = useState(false)
@@ -135,9 +138,11 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
                 month: "short",
                 day: "2-digit",
               })}
+              
             </motion.div>
+           
           </div>
-
+     
           <motion.h1
             className="font-serif text-[clamp(3rem,8vw,4.5rem)] font-bold leading-[0.9] tracking-tight text-foreground"
             initial={{ opacity: 0, y: 20 }}
@@ -284,6 +289,9 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
         animate={{ width: "100%" }}
         transition={{ duration: 0.8, ease: "easeInOut" }}
       />
+      <Button size="lg" className="min-w-[200px]" onClick={onLogOut}>
+              Log Out
+            </Button>
     </motion.div>
   );
 
