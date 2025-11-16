@@ -160,8 +160,7 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
             transition={{ delay: 0.45 }}
           >
             Premium search intelligence for the modern art professionals.
-            Access curated insights from the world's leading fashion and business
-            authority.
+            Access curated insights from the world's leading fashion and art.
           </motion.p>
         </motion.div>
 
