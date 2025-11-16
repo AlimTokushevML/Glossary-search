@@ -11,6 +11,9 @@ import { Loader2, Search } from "lucide-react";
 import { VogueCard } from "@/components/VogueCard";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 const runBootstrapProcedure = async () => {
   const response = await fetch("/api/bootstrap", {
@@ -32,7 +35,14 @@ setIsIndexReady(true);
 }
 
 
-export default function Home() {
+export default async function Home() {
+  const session = await auth.api.getSession({
+              headers: await headers(),
+            });
+          
+            if (!session) {
+              redirect("/waitlist");
+            }
 const [isBootstrapping, setIsBootstrapping] = useState(false)
 const [isIndexReady, setIsIndexReady] = useState(false)
 const [isSearching, setIsSearching] = useState(false)
@@ -68,6 +78,8 @@ setIsSearching(false);
   useEffect(() => {
 checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
   }, []);
+
+  
  return (
     <motion.div
       className="relative min-h-screen bg-background"

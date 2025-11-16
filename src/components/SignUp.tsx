@@ -1,3 +1,4 @@
+'use client'
 import { useState } from "react";
 import  Link  from "next/link";
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { authClient } from "@/lib/auth-client";
+import { redirect } from "next/navigation";
 
 const SignUp = () => {
   const [formData, setFormData] = useState({
@@ -43,11 +45,12 @@ const SignUp = () => {
                 onSuccess: () => {
                     setPending(false);
                     console.log("Sign in successfully")
+                    redirect("/");
                 },
                 onError: ({error}) => {
                     setPending(false);
                     setError(error.message);
-                    console.error("Sign in error:", error)
+                    console.error("Sign up error:", error)
                 }
             }
         )
@@ -82,7 +85,7 @@ const onSocial = (provider: "github" | "google") => {
             Join Us
           </h2>
           <p className="text-xl font-light leading-relaxed tracking-wide">
-            Experience premium business solutions crafted for modern professionals.
+            Experience premium creativity crafted for modern professionals.
           </p>
           <div className="pt-8 space-y-4">
             <div className="h-px bg-background/20" />
@@ -205,7 +208,7 @@ const onSocial = (provider: "github" | "google") => {
             </div>
 
             {/* Submit button */}
-            <Button type="submit" className="w-full" size="lg">
+            <Button disabled={pending || !agreedToTerms} type="submit" className="w-full" size="lg">
               Create Account
             </Button>
           </form>
