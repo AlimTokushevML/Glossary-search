@@ -144,5 +144,6 @@ export const metaData: MetaData[] = [
       image_url: "https://images.vogue.it/Photovogue/5702aa10-34b6-11f0-ae00-4de3051ce20a_gallery.jpg",
       source_url: "https://www.vogue.com/photovogue/photos/gallery#5647831"
     }
-  }
+  },
+  
 ];

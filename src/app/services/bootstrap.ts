@@ -111,10 +111,7 @@ export const handleBootSrap = async (targetIndex: string) => {
         // Create Index if it doesn't exist
         await createIndex(targetIndex)
         const hasVectors = await IndexWithVector(targetIndex);
-        if (hasVectors) {
-            console.log("Index has vectors");
-            return NextResponse.json({success: true}, {status: 200});
-        };
+        
 {/** console.log("Loading the document and metadata...");
           const docsPath = path.resolve(process.cwd(), "docs")
           const loader = new DirectoryLoader(docsPath, {
