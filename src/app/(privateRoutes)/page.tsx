@@ -1,9 +1,8 @@
 'use client';
 
-
 import Image from "next/image";
 import { MetaData, VogueVector } from "../types/document";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icons } from "@/components/Icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,16 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { authClient } from "@/lib/auth-client";
 import { redirect } from "next/navigation";
+import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
+import CheckoutPage from "@/components/CheckoutPage";
+import convertToSubcurrency from "@/lib/convertToSubcurrency.ts";
 
+// Initialize Stripe
+if (process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY === undefined) {
+  throw new Error("NEXT_PUBLIC_STRIPE_PUBLIC_KEY is not defined");
+}
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY);
 
 const runBootstrapProcedure = async () => {
   const response = await fetch("/api/bootstrap", {
@@ -27,16 +35,17 @@ const runBootstrapProcedure = async () => {
     throw new Error("Failed to initiate bootstrap process");
   }
 }
+
 const checkAndBootstrap = async (setIsBootstrapping: (isBootstrapping: boolean) => void, setIsIndexReady: (isIndexReady: boolean) => void) => {
-setIsBootstrapping(true);
-await runBootstrapProcedure();
-setIsBootstrapping(false)
-setIsIndexReady(true);
+  setIsBootstrapping(true);
+  await runBootstrapProcedure();
+  setIsBootstrapping(false)
+  setIsIndexReady(true);
 }
 
 
 export default function Home() {
- 
+
   const onLogOut = () => {
     authClient.signOut({
       fetchOptions: {
@@ -46,44 +55,140 @@ export default function Home() {
       }
     })
   }
-const [isBootstrapping, setIsBootstrapping] = useState(false)
-const [isIndexReady, setIsIndexReady] = useState(false)
-const [isSearching, setIsSearching] = useState(false)
-const [results, setResults] = useState<MetaData['metadata'][]>([])
-const [query, setQuery] = useState("")
-const handleSearch = async (query: string) => {
-setIsSearching(true);
-setResults([])
-const response = await fetch("/api/search", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
 
-  },
-  body: JSON.stringify({query}),
-});
-if (!response.ok) {
-  setIsSearching(false);
-  const body = await response.json();
-  console.log("Search failed:", body);
-  throw new Error("Search request failed");
-  
-}
+  // Payment state
+  const [showPayment, setShowPayment] = useState(false);
+  const [hasSubscription, setHasSubscription] = useState(false);
+  const amount = 139; // $139 per month
 
-const results = await response.json();
-console.log("Search results:", results)
+  const [isBootstrapping, setIsBootstrapping] = useState(false)
+  const [isIndexReady, setIsIndexReady] = useState(false)
+  const [isSearching, setIsSearching] = useState(false)
+  const [results, setResults] = useState<MetaData['metadata'][]>([])
+  const [query, setQuery] = useState("")
+  const [visibleResults, setVisibleResults] = useState<MetaData['metadata'][]>([]);
+  const [nextIndex, setNextIndex] = useState(0);
 
+  const BATCH_SIZE = 100;
 
-setResults(Array.isArray(results.data) ? results.data : []);
-setIsSearching(false);
-}
+  const handleSearch = async (query: string) => {
+    // Check if user has subscription before searching
+    if (!hasSubscription) {
+      setShowPayment(true);
+      return;
+    }
+
+    setIsSearching(true);
+    setResults([])
+    const response = await fetch("/api/search", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({query}),
+    });
+    
+    if (!response.ok) {
+      setIsSearching(false);
+      const body = await response.json();
+      console.log("Search failed:", body);
+      throw new Error("Search request failed");
+    }
+
+    const results = await response.json();
+    console.log("Search results:", results)
+
+    setResults(Array.isArray(results.data) ? results.data : []);
+    setIsSearching(false);
+  }
 
   useEffect(() => {
-checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
-  }, []);
+    // Check subscription status
+    checkSubscriptionStatus();
+    // Bootstrap if has subscription
+    if (hasSubscription) {
+      checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
+    }
+  }, [hasSubscription]);
 
-  
- return (
+  const checkSubscriptionStatus = async () => {
+    try {
+      const session = await authClient.getSession();
+      if (!session?.user?.id) return;
+
+      // TODO: Check database for subscription status
+      // For now, assume no subscription (they need to pay)
+      setHasSubscription(false);
+    } catch (error) {
+      console.error('Failed to check subscription:', error);
+    }
+  };
+
+  useEffect(() => {
+    if (results.length) {
+      const firstBatch = results.slice(0, BATCH_SIZE);
+      setVisibleResults(firstBatch);
+      setNextIndex(BATCH_SIZE);
+    }
+  }, [results]);
+
+  const loadMore = () => {
+    const nextBatch = results.slice(nextIndex, nextIndex + BATCH_SIZE);
+    setVisibleResults(prev => [...prev, ...nextBatch]);
+    setNextIndex(prev => prev + BATCH_SIZE);
+  };
+
+  // Show payment modal if no subscription
+  if (showPayment) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="max-w-2xl w-full">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="border-[3px] border-foreground bg-background"
+          >
+            {/* Header */}
+            <div className="bg-foreground text-background p-8 border-b-[3px] border-foreground">
+              <h1 className="font-serif text-4xl font-bold mb-2">Premium Access</h1>
+              <p className="text-lg opacity-90">Subscribe to unlock glossary search</p>
+            </div>
+
+            {/* Payment Content */}
+            <div className="p-8">
+              <div className="mb-8 text-center">
+                <div className="font-serif text-6xl font-bold mb-2">${amount}</div>
+                <div className="text-lg text-foreground/60">per month</div>
+              </div>
+
+              {/* Stripe Checkout */}
+              <Elements
+                stripe={stripePromise}
+                options={{
+                  mode: "subscription",
+                  amount: convertToSubcurrency(amount),
+                  currency: "usd",
+                }}
+              >
+                <CheckoutPage amount={amount} />
+              </Elements>
+
+              <Button
+                variant="outline"
+                onClick={() => setShowPayment(false)}
+                className="w-full mt-4"
+              >
+                Back to Search
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  // Main search interface
+  return (
     <motion.div
       className="relative min-h-screen bg-background"
       initial="initial"
@@ -138,9 +243,9 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
                 month: "short",
                 day: "2-digit",
               })}
-              
+
             </motion.div>
-           
+
           </div>
      
           <motion.h1
@@ -167,7 +272,14 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
           >
-            powered by <Link href="https://musedata.ai/">Musedata</Link>
+            {!hasSubscription && (
+              <Button
+                onClick={() => setShowPayment(true)}
+                className="mt-4 bg-gradient-to-r from-blue-500 to-purple-500 text-white"
+              >
+                Subscribe for $139/month
+              </Button>
+            )}
           </motion.span>
 
           <motion.p
@@ -211,7 +323,7 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
         </motion.div>
 
         {/* Results */}
-        {results && results.length > 0 && (
+        {visibleResults && visibleResults.length > 0 && (
           <motion.div
             className="w-full"
             initial="hidden"
@@ -234,38 +346,39 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
               </h2>
               <div className="mx-4 h-px flex-1 bg-foreground/20" />
               <div className="font-mono text-xs uppercase tracking-[0.15em] text-foreground/60">
-                {results.length}
+                {visibleResults.length}
               </div>
             </motion.div>
 
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-              {results.map((result) => (
+              {visibleResults.map((vresult, index) => (
                 <motion.div
-                  key={result.id}
-                  variants={{
-                    hidden: { opacity: 0, y: 20 },
-                    visible: { opacity: 1, y: 0 },
-                  }}
-                  transition={{ duration: 0.4 }}
+                  key={vresult.id}
+                  initial={index < BATCH_SIZE ? { opacity: 0, y: 20 } : {}}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index < BATCH_SIZE ? index * 0.05 : 0 }}
                 >
-                <VogueCard
-                  key={result.id}
-                  author={result.author}
-                  date={result.date}
-                  description={result.description}
-                  id={result.id}
-                  image_url={result.image_url}
-                  name={result.name}
-                  source_url={result.source_url}
-                />
-              </motion.div>
+                  <VogueCard
+                    author={vresult.author}
+                    date={vresult.date}
+                    description={vresult.description}
+                    id={vresult.id}
+                    image_url={vresult.image_url}
+                    name={vresult.name}
+                    source_url={vresult.source_url}
+                  />
+                </motion.div>
               ))}
             </div>
+
+            {nextIndex < results.length && (
+              <Button variant={'secondary'} onClick={loadMore}>Load More</Button>
+            )}     
           </motion.div>
         )}
 
         {/* Empty State */}
-        {(!results || results.length === 0) && (
+        {(!visibleResults || visibleResults.length === 0) && (
           <motion.div
             className="py-32 text-center"
             initial={{ opacity: 0 }}
@@ -290,9 +403,9 @@ checkAndBootstrap(setIsBootstrapping, setIsIndexReady);
         transition={{ duration: 0.8, ease: "easeInOut" }}
       />
       <Button size="lg" className="min-w-[200px]" onClick={onLogOut}>
-              Log Out
-            </Button>
+        Log Out
+      </Button>
     </motion.div>
   );
-
+  
 }
